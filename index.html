@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>המשפחה בשואה – שיעור דיגיטלי</title>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700;900&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #0c0b09;
+      --bg-card:   #141210;
+      --bg-text:   #0f0e0b;
+      --gold:      #c8a035;
+      --gold-l:    #e2c060;
+      --gold-dim:  #5a4818;
+      --gold-glow: rgba(200,160,53,0.18);
+      --text:      #ede7d8;
+      --text-m:    #7a7060;
+      --text-d:    #3a3428;
+      --border:    #222018;
+      --border-m:  #2e2a1e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Heebo', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      direction: rtl;
+      overflow-x: hidden;
+    }
+
+    /* ── GRAIN TEXTURE ── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0; opacity: 0.5;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-bar {
+      position: fixed; top: 0; right: 0; left: 0; height: 2px;
+      background: var(--border); z-index: 200;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold), var(--gold-l));
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 0 8px var(--gold-glow);
+    }
+
+    /* ── APP WRAPPER ── */
+    .app {
+      position: relative; z-index: 1;
+      max-width: 560px; margin: 0 auto;
+      min-height: 100vh; padding: 0 0 96px;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; padding: 20px 18px; animation: fadeUp 0.5s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── DOTS ── */
+    .progress-dots {
+      display: flex; gap: 7px; justify-content: center;
+      padding: 22px 0 6px;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--text-d); transition: all 0.35s;
+    }
+    .dot.active  { background: var(--gold); transform: scale(1.4); box-shadow: 0 0 6px var(--gold-glow); }
+    .dot.done    { background: var(--gold-dim); }
+
+    /* ════════════════════════════════
+       WELCOME SCREEN
+    ════════════════════════════════ */
+    .welcome-top { text-align: center; padding: 36px 0 28px; }
+
+    .candle-wrap {
+      font-size: 52px; margin-bottom: 18px;
+      display: inline-block;
+      filter: drop-shadow(0 0 18px rgba(200,140,30,0.7));
+      animation: flicker 4s ease-in-out infinite;
+    }
+    @keyframes flicker {
+      0%,100% { opacity: 1; transform: scale(1) rotate(-0.5deg); }
+      20%      { opacity: .88; transform: scale(.96) rotate(0.3deg); }
+      60%      { opacity: .93; transform: scale(1.02) rotate(-0.2deg); }
+    }
+
+    .welcome-title {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 30px; font-weight: 700;
+      line-height: 1.3; color: var(--text);
+      margin-bottom: 6px;
+    }
+    .welcome-subtitle {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 15px; font-weight: 300;
+      color: var(--gold); letter-spacing: 1px;
+      margin-bottom: 32px;
+    }
+
+    .welcome-intro {
+      background: var(--bg-card);
+      border: 1px solid var(--border-m);
+      border-right: 3px solid var(--gold-dim);
+      padding: 18px 18px 18px 14px;
+      border-radius: 3px;
+      font-size: 15px; line-height: 1.9;
+      margin-bottom: 24px;
+    }
+
+    .stations-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 8px; margin-bottom: 28px;
+    }
+    .sp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 3px; padding: 14px 12px;
+      text-align: center;
+    }
+    .sp-num  { font-size: 10px; color: var(--gold); letter-spacing: 2px; margin-bottom: 5px; }
+    .sp-name { font-family: 'Frank Ruhl Libre', serif; font-size: 16px; font-weight: 500; }
+
+    .welcome-quote {
+      text-align: center;
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 14px; color: var(--text-m);
+      font-style: italic; margin-bottom: 28px;
+      line-height: 1.8;
+    }
+
+    /* ════════════════════════════════
+       STATION SCREENS
+    ════════════════════════════════ */
+    .station-header {
+      padding: 18px 0 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .st-label {
+      font-size: 10px; letter-spacing: 3px;
+      color: var(--gold); margin-bottom: 6px;
+    }
+    .st-name {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 27px; font-weight: 700; line-height: 1.2;
+      margin-bottom: 4px;
+    }
+    .st-dates { font-size: 13px; color: var(--text-m); }
+
+    /* bio box */
+    .bio-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 3px; padding: 16px 18px;
+      font-size: 15px; line-height: 1.85;
+      margin-bottom: 20px;
+    }
+    .bio-label {
+      font-size: 9px; letter-spacing: 2.5px;
+      color: var(--text-m); margin-bottom: 8px; text-transform: uppercase;
+    }
+
+    /* tooltip terms */
+    .term {
+      color: var(--gold-l);
+      border-bottom: 1px dashed var(--gold-dim);
+      cursor: pointer; position: relative;
+    }
+    .tip {
+      display: none; position: absolute;
+      bottom: calc(100% + 6px); right: 0;
+      background: #1c1a12; border: 1px solid var(--gold-dim);
+      color: var(--text); font-size: 13px;
+      padding: 9px 13px; border-radius: 4px;
+      width: 210px; line-height: 1.55;
+      z-index: 50; font-weight: 300;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .term:hover .tip,
+    .term.open .tip { display: block; }
+
+    /* text / poem box */
+    .text-box {
+      border-right: 2px solid var(--gold-dim);
+      padding: 18px 18px 18px 14px;
+      background: var(--bg-text);
+      border-radius: 0 3px 3px 0;
+      margin-bottom: 22px;
+    }
+    .text-label {
+      font-size: 9px; letter-spacing: 2.5px;
+      color: var(--gold); margin-bottom: 12px; text-transform: uppercase;
+    }
+    .text-content {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 16px; line-height: 2.05; color: var(--text);
+    }
+    .poem-content {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 17px; line-height: 2.3;
+      color: var(--text); font-style: italic;
+    }
+    .text-source {
+      font-size: 12px; color: var(--text-m);
+      margin-top: 12px; font-style: normal;
+    }
+
+    /* discussion section */
+    .section-label {
+      font-size: 9px; letter-spacing: 3px; color: var(--gold);
+      margin-bottom: 13px; text-transform: uppercase;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-label::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .q-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 15px 15px 15px 38px;
+      margin-bottom: 9px;
+      font-size: 15px; line-height: 1.8;
+      position: relative;
+    }
+    .q-card::before {
+      content: '؟';
+      position: absolute; top: 13px; left: 14px;
+      color: var(--gold-dim);
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 22px; font-weight: 700;
+    }
+
+    /* sentence frame */
+    .sf-box {
+      background: linear-gradient(135deg, #141210, #18160e);
+      border: 1px solid var(--gold-dim);
+      border-radius: 3px; padding: 16px 18px;
+      margin-bottom: 6px;
+      box-shadow: inset 0 0 30px rgba(200,160,53,0.04);
+    }
+    .sf-label {
+      font-size: 9px; letter-spacing: 2px; color: var(--gold);
+      text-transform: uppercase; margin-bottom: 9px;
+    }
+    .sf-text {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 17px; line-height: 1.7;
+      color: var(--text-m); font-style: italic;
+    }
+    .sf-text em { color: var(--gold-l); font-style: normal; }
+
+    /* ════════════════════════════════
+       FINAL SCREEN
+    ════════════════════════════════ */
+    .final-top {
+      text-align: center; padding: 36px 0 28px;
+    }
+    .final-flame {
+      font-size: 38px; margin-bottom: 14px;
+      display: inline-block;
+      filter: drop-shadow(0 0 14px rgba(200,140,30,0.65));
+      animation: flicker 4s ease-in-out infinite;
+    }
+    .final-title {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 26px; font-weight: 700; margin-bottom: 8px;
+    }
+    .final-sub {
+      font-size: 14px; color: var(--text-m); line-height: 1.8;
+    }
+
+    .word-bubbles {
+      display: flex; gap: 5px; flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .wb {
+      background: var(--border);
+      border: 1px solid var(--text-d);
+      border-radius: 20px;
+      padding: 5px 10px;
+      font-size: 12px; color: var(--text-m);
+      transition: all 0.25s;
+      min-width: 32px; text-align: center;
+    }
+    .wb.filled {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold-l);
+      font-size: 13px;
+    }
+
+    .field-label {
+      font-size: 13px; color: var(--text-m);
+      margin-bottom: 7px; font-weight: 400;
+    }
+
+    input[type=text], textarea {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-m);
+      border-radius: 3px;
+      color: var(--text);
+      font-family: 'Heebo', sans-serif;
+      font-size: 16px; font-weight: 300;
+      padding: 13px 15px;
+      direction: rtl; outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 12px;
+      -webkit-appearance: none;
+    }
+    input[type=text]:focus, textarea:focus {
+      border-color: var(--gold-dim);
+      box-shadow: 0 0 0 3px rgba(200,160,53,0.06);
+    }
+    textarea { resize: none; line-height: 1.85; }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      display: block; width: 100%;
+      background: linear-gradient(135deg, #7a5c18, var(--gold));
+      color: #0c0b09;
+      font-family: 'Heebo', sans-serif;
+      font-size: 16px; font-weight: 600;
+      padding: 16px 20px;
+      border: none; border-radius: 3px;
+      cursor: pointer; text-align: center;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+      margin-top: 6px;
+    }
+    .btn-primary:hover  { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); filter: brightness(0.97); }
+
+    /* ── SUCCESS STATE ── */
+    .success-state {
+      display: none; text-align: center;
+      padding: 40px 20px;
+    }
+    .success-icon {
+      font-size: 44px; margin-bottom: 16px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.08); opacity: 0.85; }
+    }
+    .success-title {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 22px; color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .success-sub { font-size: 14px; color: var(--text-m); line-height: 1.8; }
+
+    /* ── DIVIDER ── */
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+    /* ── SPACERS ── */
+    .sp { height: 20px; }
+    .sp-sm { height: 10px; }
+
+    /* star of david watermark */
+    .star-bg {
+      position: fixed; bottom: -80px; left: -80px;
+      width: 260px; opacity: 0.025; pointer-events: none; z-index: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill" style="width:0%"></div>
+</div>
+
+<!-- subtle star of david bg -->
+<svg class="star-bg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="50,4 96,78 4,78" fill="none" stroke="#c8a035" stroke-width="1.5"/>
+  <polygon points="50,96 4,22 96,22" fill="none" stroke="#c8a035" stroke-width="1.5"/>
+</svg>
+
+<div class="app">
+
+  <!-- ══════════════════════════════
+       מסך 0 – פתיחה
+  ══════════════════════════════ -->
+  <div class="screen active" id="screen-0">
+    <div class="welcome-top">
+      <div class="candle-wrap">🕯️</div>
+      <h1 class="welcome-title">המשפחה היהודית<br>בשואה</h1>
+      <p class="welcome-subtitle">זיכרון חי · שיעור דיגיטלי</p>
+    </div>
+
+    <div class="welcome-intro">
+      בשיעור זה נלמד על <strong>תפקיד המשפחה בשואה</strong> דרך עדויות, שיר וציטוט של ארבעה אנשים אמיתיים.<br><br>
+      נעבור יחד דרך <strong>ארבע תחנות</strong>. בסוף כל תחנה – נדון בכיתה. בסוף השיעור, כל אחד יכתוב משפט בן שש מילים.
+    </div>
+
+    <div class="stations-grid">
+      <div class="sp-card">
+        <div class="sp-num">תחנה ①</div>
+        <div class="sp-name">חנה אברוצקי</div>
+      </div>
+      <div class="sp-card">
+        <div class="sp-num">תחנה ②</div>
+        <div class="sp-name">אורה ביקובה</div>
+      </div>
+      <div class="sp-card">
+        <div class="sp-num">תחנה ③</div>
+        <div class="sp-name">אנה פרנק</div>
+      </div>
+      <div class="sp-card">
+        <div class="sp-num">תחנה ④</div>
+        <div class="sp-name">אבא קובנר</div>
+      </div>
+    </div>
+
+    <p class="welcome-quote">
+      "המשפחה בשואה הפכה<br>ממקום של שגרה ל'מבצר האחרון'"
+    </p>
+
+    <button class="btn-primary" onclick="goTo(1)">מוכן/ה – נתחיל ◄</button>
+  </div>
+
+
+  <!-- ══════════════════════════════
+       תחנה 1 – חנה אברוצקי
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-1">
+    <div class="progress-dots">
+      <div class="dot active"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+
+    <div class="station-header">
+      <div class="st-label">תחנה ① מתוך ④</div>
+      <div class="st-name">חנה אברוצקי</div>
+      <div class="st-dates">נולדה ב-21.4.1932 · ורשה, פולין</div>
+    </div>
+
+    <div class="bio-box">
+      <div class="bio-label">מי הייתה?</div>
+      חנה הייתה ילדה בת 11 שחיה ב<span class="term" onclick="toggleTip(this)">גטו ורשה<span class="tip">אזור סגור בעיר ורשה שבו כלאו הנאצים את היהודים בתנאי עוני ורעב. כ-400,000 יהודים הוכנסו לשם.</span></span>. היא דיברה פולנית ללא מבטא יהודי, ולכן יכלה לצאת לצד "הארי" של העיר ולהבריח מזון לתוך הגטו – כדי שמשפחתה לא תמות ברעב.
+    </div>
+
+    <div class="text-box">
+      <div class="text-label">מתוך עדותה של חנה</div>
+      <div class="text-content">
+        "יום אחד ביקש יולק לשתף אותי בסוד גדול... הם גילו פתח קטן בחומת הגטו... זו הדרך היחידה להשיג מזון. נתגנב החוצה מהגטו דרך פרצה ונכניס משהו לאכול, לפני שכולם נמות ברעב...<br><br>
+        הכשירו אותי לפעילות – מתי לצאת ומאיפה, איך 'משיגים' מזון, הכינו לי שק ואימנו אותי איך לסחוב עשרים קילוגרם לפחות.<br><br>
+        עייפתי מהמתח והבדידות הנוראה הכרוכה במילוי המשימה, <strong>מכובד האחריות לגורל משפחתי הרעבה..."</strong>
+      </div>
+      <div class="text-source">עדות מעובדת – חנה אברוצקי</div>
+    </div>
+
+    <div class="section-label">שאלות לדיון בכיתה</div>
+
+    <div class="q-card">
+      בדרך כלל הורים אחראים על ילדיהם. האם לדעתכם הילדים בשואה הפכו למבוגרים בטרם עת?
+    </div>
+    <div class="q-card">
+      האם המשפחה בשואה הצליחה להיות "מבצר מגן", או שהמבצר קרס כשילדים נאלצו לקחת תפקידים מהוריהם?
+    </div>
+
+    <div class="sp-sm"></div>
+
+    <div class="sf-box">
+      <div class="sf-label">לסיכום בכיתה</div>
+      <div class="sf-text">"המשפחה הייתה עבור חנה אברוצקי... <em>_______________</em>"</div>
+    </div>
+
+    <div class="sp"></div>
+    <button class="btn-primary" onclick="goTo(2)">לתחנה הבאה – אורה ביקובה ◄</button>
+  </div>
+
+
+  <!-- ══════════════════════════════
+       תחנה 2 – אורה ביקובה
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-2">
+    <div class="progress-dots">
+      <div class="dot done"></div>
+      <div class="dot active"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+
+    <div class="station-header">
+      <div class="st-label">תחנה ② מתוך ④</div>
+      <div class="st-name">אורה ביקובה</div>
+      <div class="st-dates">ילדה בת 12 · נרצחה באושוויץ</div>
+    </div>
+
+    <div class="bio-box">
+      <div class="bio-label">מי הייתה?</div>
+      אורה הייתה ילדה בת 12 שכתבה שיר בשם "הפחד". היא נרצחה ב<span class="term" onclick="toggleTip(this)">אושוויץ<span class="tip">מחנה ריכוז ועינויים גדול שהנאצים הקימו בפולין. למעלה ממיליון יהודים נרצחו בו.</span></span>. השיר שלה שרד – וכאן הוא לפנינו.
+    </div>
+
+    <div class="text-box">
+      <div class="text-label">השיר "הפחד" – אורה ביקובה</div>
+      <div class="poem-content">
+        לא...לא... אלי – אנחנו עוד רוצים לחיות.<br>
+        אל תדלדל כל כך את שורותינו.<br>
+        אנחנו עוד צרכים עולם אחד לבנות,<br>
+        יפה וטוב יותר.<br>
+        רבה עוד מלאכתינו.<br><br>
+
+        מעט ילדים פה נשארנו<br>
+        אין אבא, אין אמא, אין דוד<br>
+        מעט ילדים לבדינו<br>
+        שומעים מנגינות רחוקות.<br><br>
+
+        יש ארץ כך שרה לי אמא<br>
+        צומחים בה עצים מתוקים,<br>
+        לארץ הזאת עוד נגיע –<br>
+        נעופה כמו ציפורים.<br><br>
+
+        שירים שם תלויים בשמיים<br>
+        ציפורים עליזות ושמחות<br>
+        ולנו רק גדר תייל –<br>
+        <strong>איך נעוף אל הארץ הזאת?</strong>
+      </div>
+    </div>
+
+    <div class="section-label">שאלות לדיון בכיתה</div>
+
+    <div class="q-card">
+      הסיפורים שסיפרה לה אמא על ארץ ישראל הופיעים בשיר. מדוע לדעתכם הסיפורים שסיפרו ההורים שמרו על הילדים גם כשנותרו לבד?
+    </div>
+
+    <div class="sp-sm"></div>
+
+    <div class="sf-box">
+      <div class="sf-label">לסיכום בכיתה</div>
+      <div class="sf-text">"המשפחה הייתה עבור אורה ביקובה... <em>_______________</em>"</div>
+    </div>
+
+    <div class="sp"></div>
+    <button class="btn-primary" onclick="goTo(3)">לתחנה הבאה – אנה פרנק ◄</button>
+  </div>
+
+
+  <!-- ══════════════════════════════
+       תחנה 3 – אנה פרנק
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-3">
+    <div class="progress-dots">
+      <div class="dot done"></div>
+      <div class="dot done"></div>
+      <div class="dot active"></div>
+      <div class="dot"></div>
+    </div>
+
+    <div class="station-header">
+      <div class="st-label">תחנה ③ מתוך ④</div>
+      <div class="st-name">אנה פרנק</div>
+      <div class="st-dates">1929 – 1945 · אמסטרדם, הולנד</div>
+    </div>
+
+    <div class="bio-box">
+      <div class="bio-label">מי הייתה?</div>
+      אנה פרנק הייתה נערה יהודייה-גרמנייה שהתחבאה עם משפחתה ב<span class="term" onclick="toggleTip(this)">מסתור סודי<span class="tip">דירה מוסתרת מאחורי ארון ספרים בבניין משרד בעיר אמסטרדם. שם הסתתרו שנתיים שלמות.</span></span> מפני הנאצים. היא כתבה יומן שהפך לאחד הספרים הנקראים ביותר בעולם. בסוף המלחמה נתפסה ונפטרה במחנה ברגן-בלזן. אביה, אוטו פרנק, שרד ופרסם את יומנה.
+    </div>
+
+    <div class="text-box">
+      <div class="text-label">מתוך יומן אנה פרנק</div>
+      <div class="text-content">
+        "פלא שלא זנחתי את כל האידאלים שלי, כי הם נראים אבסורדיים ובלתי אפשריים ליישום. בכל זאת אני שומרת עליהם, מפני שלמרות הכל <strong>אני מאמינה שבני האדם הם באמת טובים בליבם.</strong><br><br>
+        אני פשוט לא יכולה לבנות את התקוות שלי על בסיס בלבול, אומללות ומוות.<br><br>
+        ועדיין, אם אני מסתכלת למעלה לרקיע, אני חושבת שביום מן הימים זה יסתיים על הצד הטוב, שהאכזריות הזאת תבוא אל סופה, ושלום ושקט ישובו."
+      </div>
+      <div class="text-source">יומן אנה פרנק</div>
+    </div>
+
+    <div class="section-label">שאלות לדיון בכיתה</div>
+
+    <div class="q-card">
+      מה לדעתכם אפשר לנערה, סגורה במחבוא, להרגיש חלק מגורל עולם שלם?
+    </div>
+    <div class="q-card">
+      האם לדעתכם המעגל המשפחתי הקטן שבו חיה – עזר לה להחזיק באמונה על האנושיות, או הפריע לה?
+    </div>
+
+    <div class="sp-sm"></div>
+
+    <div class="sf-box">
+      <div class="sf-label">לסיכום בכיתה</div>
+      <div class="sf-text">"המשפחה הייתה עבור אנה פרנק... <em>_______________</em>"</div>
+    </div>
+
+    <div class="sp"></div>
+    <button class="btn-primary" onclick="goTo(4)">לתחנה הבאה – אבא קובנר ◄</button>
+  </div>
+
+
+  <!-- ══════════════════════════════
+       תחנה 4 – אבא קובנר
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-4">
+    <div class="progress-dots">
+      <div class="dot done"></div>
+      <div class="dot done"></div>
+      <div class="dot done"></div>
+      <div class="dot active"></div>
+    </div>
+
+    <div class="station-header">
+      <div class="st-label">תחנה ④ מתוך ④</div>
+      <div class="st-name">אבא קובנר</div>
+      <div class="st-dates">1918 – 1987 · משורר, לוחם, איש ציבור</div>
+    </div>
+
+    <div class="bio-box">
+      <div class="bio-label">מי היה?</div>
+      אבא קובנר היה מנהיג <span class="term" onclick="toggleTip(this)">פרטיזנים<span class="tip">לוחמי מחתרת יהודים שנלחמו בנאצים ביערות ובגטאות. הם סירבו להיכנע ולחמו בכוחות עצמם.</span></span> ב<span class="term" onclick="toggleTip(this)">גטו וילנה<span class="tip">גטו בעיר וילנה (כיום וילנה, ליטא) שבו כלאו הנאצים עשרות אלפי יהודים.</span></span>. הוא כתב את הכרוז המפורסם "אל נלך כצאן לטבח!" וקרא ליהודים להתנגד. לאחר המלחמה עלה לישראל ולחם בצה"ל.
+    </div>
+
+    <div class="text-box">
+      <div class="text-label">מדבריו</div>
+      <div class="text-content">
+        <strong>"זהו הסיפור של אנשים שהיו מפוזרים ברחבי העולם ונותרו עדיין משפחה מאוחדת.</strong><br><br>
+        אומה שגורלה היה להרס מוחלט ובדיוק מאותה הנקודה, פרחה לחיים חדשים."
+      </div>
+    </div>
+
+    <div class="section-label">שאלות לדיון בכיתה</div>
+
+    <div class="q-card">
+      למה לדעתכם הדבר הראשון שניצולים עשו אחרי המלחמה היה לחפש קרובי משפחה – או להקים משפחה חדשה?
+    </div>
+    <div class="q-card">
+      האם לדעתכם התחושה של "חלק מהעם" עזרה לשורדים כשעלו לבד לארץ וחיפשו שייכות?
+    </div>
+
+    <div class="sp-sm"></div>
+
+    <div class="sf-box">
+      <div class="sf-label">לסיכום בכיתה</div>
+      <div class="sf-text">"המשפחה הייתה עבור אבא קובנר... <em>_______________</em>"</div>
+    </div>
+
+    <div class="sp"></div>
+    <button class="btn-primary" onclick="goTo(5)">לסיכום השיעור ◄</button>
+  </div>
+
+
+  <!-- ══════════════════════════════
+       מסך 5 – 6 מילים
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-5">
+    <div class="final-top">
+      <div class="final-flame">🕯️</div>
+      <h2 class="final-title">סיכום ב-6 מילים</h2>
+      <p class="final-sub">
+        כתב/י משפט אחד בן שש מילים שמסכם<br>
+        את מה שלקחת מהשיעור הזה.
+      </p>
+    </div>
+
+    <div class="sf-box" style="margin-bottom:28px;">
+      <div class="sf-label">הנחיה</div>
+      <div class="sf-text">
+        חשב/י על כל ארבע הדמויות שלמדנו.<br>
+        <em>מה המשפחה הייתה עבורם בשואה?</em><br>
+        כתב/י זאת בשש מילים בלבד.
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="openAnswerGarden()">
+      כתב/י את המשפט שלך ← לחץ/י כאן ✦
+    </button>
+
+    <div style="margin-top:18px; text-align:center; font-size:13px; color:var(--text-m); line-height:1.8;">
+      לאחר הלחיצה יפתח חלון חדש.<br>
+      כתב/י שם את המשפט שלך ולחץ/י <strong style="color:var(--gold)">Enter</strong>.<br>
+      המשפט יופיע מיד על המסך המוקרן בכיתה.
+    </div>
+  </div>
+
+</div><!-- .app -->
+
+<script>
+// ══════════════════════════════════════════════════
+// הגדרת AnswerGarden – למורה:
+// 1. כנסי ל answergarden.ch
+// 2. לחצי "Create AnswerGarden"
+// 3. כתבי את השאלה: "המשפחה בשואה הייתה..."
+// 4. לחצי Create ← העתיקי את הקישור
+// 5. הדביקי אותו כאן למטה במקום הכתובת הקיימת
+// ══════════════════════════════════════════════════
+const ANSWERGARDEN_URL = 'https://answergarden.ch/5164381';
+// ══════════════════════════════════════════════════
+
+const TOTAL = 5;
+
+function openAnswerGarden() {
+  window.open(ANSWERGARDEN_URL, '_blank');
+}
+
+function goTo(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + n).classList.add('active');
+  document.getElementById('progressFill').style.width = (n / TOTAL * 100) + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleTip(el) {
+  el.classList.toggle('open');
+  document.querySelectorAll('.term.open').forEach(t => {
+    if (t !== el) t.classList.remove('open');
+  });
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.term')) {
+    document.querySelectorAll('.term.open').forEach(t => t.classList.remove('open'));
+  }
+});
+</script>
+</body>
+</html>
